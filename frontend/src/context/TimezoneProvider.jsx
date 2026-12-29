@@ -1,10 +1,24 @@
-import { useMemo, useState } from "react";
-import { BROWSER_ZONE, TimezoneContext } from "./timezone.js";
+import { useCallback, useMemo, useState } from "react";
+import { BROWSER_ZONE, TimezoneContext, ZONES } from "./timezone.js";
 
-/** Defaults to the browser's zone; the header lets the viewer override it for this visit. */
+const KEY = "eventPortal.timezone";
+
+const initialZone = () => {
+  const saved = localStorage.getItem(KEY);
+  return ZONES.includes(saved) ? saved : BROWSER_ZONE;
+};
+
+/** Defaults to the browser's zone; a choice made in the header is remembered. */
 export default function TimezoneProvider({ children }) {
-  const [timezone, setTimezone] = useState(BROWSER_ZONE);
-  const value = useMemo(() => ({ timezone, setTimezone }), [timezone]);
+  const [timezone, setZone] = useState(initialZone);
+  const setTimezone = useCallback((zone) => {
+    localStorage.setItem(KEY, zone);
+    setZone(zone);
+  }, []);
+  const value = useMemo(
+    () => ({ timezone, setTimezone }),
+    [timezone, setTimezone],
+  );
   return (
     <TimezoneContext.Provider value={value}>
       {children}
