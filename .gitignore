@@ -8,3 +8,4 @@ package-lock.json
 .editorconfig
 docker-compose.yml
 .gitkeep
+eslint.config.js
